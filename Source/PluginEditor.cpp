@@ -16,7 +16,6 @@ void RackLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int w, i
     r = r.withSizeKeepingCentre(d, d);
     const float ang = a0 + pos * (a1 - a0);
 
-    // anillo de fondo y anillo activo
     juce::Path track;
     track.addCentredArc(r.getCentreX(), r.getCentreY(), d * 0.5f, d * 0.5f, 0.0f, a0, a1, true);
     g.setColour(juce::Colour(0xff34353b));
@@ -28,7 +27,6 @@ void RackLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int w, i
     g.strokePath(val, juce::PathStrokeType(4.0f, juce::PathStrokeType::curved,
                                            juce::PathStrokeType::rounded));
 
-    // cuerpo oscuro con degradado
     auto body = r.reduced(d * 0.16f);
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xff3a3b42), body.getX(), body.getY(),
                                            juce::Colour(0xff17181b), body.getRight(), body.getBottom(), false));
@@ -36,7 +34,6 @@ void RackLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int w, i
     g.setColour(juce::Colour(0xff0c0d0f));
     g.drawEllipse(body, 1.5f);
 
-    // marca de posicion
     juce::Path tick;
     tick.addRoundedRectangle(-1.5f, -body.getHeight() * 0.5f + 3.0f, 3.0f, body.getHeight() * 0.22f, 1.5f);
     g.setColour(kText);
@@ -55,7 +52,7 @@ static void setupKnob(juce::Slider& s, juce::Label& l, const juce::String& text,
     l.setText(text, juce::dontSendNotification);
     l.setJustificationType(juce::Justification::centred);
     l.setColour(juce::Label::textColourId, kText);
-    l.setFont(juce::FontOptions(13.0f));
+    l.setFont(juce::Font(13.0f));
     parent.addAndMakeVisible(l);
 }
 
@@ -64,20 +61,14 @@ ConcertChorusEditor::ConcertChorusEditor(ConcertChorusProcessor& p)
 {
     setSize(760, 520);
 
-    setupKnob(sizeKnob,    sizeLabel,    "SIZE",    *this, look);
-    setupKnob(mixKnob,     mixLabel,     "MIX",     *this, look);
+    setupKnob(sizeKnob,    sizeLabel,    "SIZE",        *this, look);
+    setupKnob(mixKnob,     mixLabel,     "MIX",         *this, look);
     setupKnob(genderKnob,  genderLabel,  "MEN / WOMEN", *this, look);
-    setupKnob(spreadKnob,  spreadLabel,  "SPREAD",  *this, look);
-    setupKnob(formantKnob, formantLabel, "FORMANT", *this, look);
-    setupKnob(vibratoKnob, vibratoLabel, "VIBRATO", *this, look);
-    setupKnob(roomKnob,    roomLabel,    "ROOM",    *this, look);
-    setupKnob(outKnob,     outLabel,     "OUTPUT",  *this, look);
-
-    sizeKnob.setRange(0.0, 4.0, 1.0);   // 5, 10, 50, 80, Crowd
-    sizeKnob.textFromValueFunction = [](double v) {
-        static const char* n[] = {"5", "10", "50", "80", "CROWD"};
-        return juce::String(n[juce::jlimit(0, 4, (int) v)]);
-    };
+    setupKnob(spreadKnob,  spreadLabel,  "SPREAD",      *this, look);
+    setupKnob(formantKnob, formantLabel, "FORMANT",     *this, look);
+    setupKnob(vibratoKnob, vibratoLabel, "VIBRATO",     *this, look);
+    setupKnob(roomKnob,    roomLabel,    "ROOM",        *this, look);
+    setupKnob(outKnob,     outLabel,     "OUTPUT",      *this, look);
 
     auto& a = proc.apvts;
     sizeAtt    = std::make_unique<Att>(a, "size",    sizeKnob);
@@ -89,14 +80,27 @@ ConcertChorusEditor::ConcertChorusEditor(ConcertChorusProcessor& p)
     roomAtt    = std::make_unique<Att>(a, "room",    roomKnob);
     outAtt     = std::make_unique<Att>(a, "outgain", outKnob);
 
+    // texto de la perilla de tamano: 5, 10, 50, 80, CROWD
+    sizeKnob.textFromValueFunction = [](double v) {
+        static const char* names[] = {"5", "10", "50", "80", "CROWD"};
+        const int idx = juce::jlimit(0, 4, (int) std::round(v));
+        return juce::String(names[idx]);
+    };
+    sizeKnob.updateText();
+
     startTimerHz(30);
 }
 
 ConcertChorusEditor::~ConcertChorusEditor()
 {
-    for (auto* s : {&sizeKnob, &mixKnob, &genderKnob, &spreadKnob,
-                    &formantKnob, &vibratoKnob, &roomKnob, &outKnob})
-        s->setLookAndFeel(nullptr);
+    sizeKnob.setLookAndFeel(nullptr);
+    mixKnob.setLookAndFeel(nullptr);
+    genderKnob.setLookAndFeel(nullptr);
+    spreadKnob.setLookAndFeel(nullptr);
+    formantKnob.setLookAndFeel(nullptr);
+    vibratoKnob.setLookAndFeel(nullptr);
+    roomKnob.setLookAndFeel(nullptr);
+    outKnob.setLookAndFeel(nullptr);
 }
 
 void ConcertChorusEditor::timerCallback()
@@ -116,7 +120,9 @@ void ConcertChorusEditor::drawMeter(juce::Graphics& g, juce::Rectangle<int> r,
     g.fillRoundedRectangle(r.toFloat(), 3.0f);
     const float h = (float) r.getHeight() * juce::jlimit(0.0f, 1.0f, level);
     g.setColour(c);
-    g.fillRoundedRectangle(r.toFloat().withTop(r.getBottom() - h).reduced(3.0f, 0.0f), 2.0f);
+    auto bar = r.toFloat().reduced(3.0f, 0.0f);
+    bar.setTop(bar.getBottom() - h);
+    g.fillRoundedRectangle(bar, 2.0f);
 }
 
 void ConcertChorusEditor::drawVoiceBars(juce::Graphics& g, juce::Rectangle<int> r)
@@ -147,39 +153,39 @@ void ConcertChorusEditor::paint(juce::Graphics& g)
     g.fillAll(kBg);
 
     g.setColour(kText);
-    g.setFont(juce::FontOptions(18.0f, juce::Font::bold));
+    g.setFont(juce::Font(18.0f, juce::Font::bold));
     g.drawText("CONCERT CHORUS", 24, 12, 400, 24, juce::Justification::left);
-    g.setFont(juce::FontOptions(12.0f));
+    g.setFont(juce::Font(12.0f));
     g.setColour(kText.withAlpha(0.6f));
     g.drawText("by Josh David", 24, 34, 300, 16, juce::Justification::left);
 
-    drawVoiceBars(g, {24, 64, getWidth() - 48, 150});
+    drawVoiceBars(g, juce::Rectangle<int>(24, 64, getWidth() - 48, 150));
 
-    // medidores de entrada y salida a los lados
-    drawMeter(g, {24, 236, 26, 250}, meterIn,  kTeal);
-    drawMeter(g, {getWidth() - 50, 236, 26, 250}, meterOut, kPink);
+    drawMeter(g, juce::Rectangle<int>(24, 236, 26, 250), meterIn, kTeal);
+    drawMeter(g, juce::Rectangle<int>(getWidth() - 50, 236, 26, 250), meterOut, kPink);
     g.setColour(kText.withAlpha(0.6f));
-    g.setFont(juce::FontOptions(11.0f));
+    g.setFont(juce::Font(11.0f));
     g.drawText("IN",  24, 488, 26, 14, juce::Justification::centred);
     g.drawText("OUT", getWidth() - 50, 488, 26, 14, juce::Justification::centred);
 }
 
+void ConcertChorusEditor::placeKnob(juce::Slider& s, juce::Label& l, int x, int y)
+{
+    s.setBounds(x, y, 96, 100);
+    l.setBounds(x - 4, y + 100, 104, 16);
+}
+
 void ConcertChorusEditor::resized()
 {
-    // perilla grande de tamano al centro, el resto alrededor
     const int cx = getWidth() / 2;
     sizeKnob.setBounds(cx - 90, 232, 180, 190);
     sizeLabel.setBounds(cx - 60, 424, 120, 18);
 
-    auto place = [](juce::Slider& s, juce::Label& l, int x, int y) {
-        s.setBounds(x, y, 96, 100);
-        l.setBounds(x - 4, y + 100, 104, 16);
-    };
-    place(mixKnob,     80,  240);
-    place(genderKnob,  80,  370);
-    place(spreadKnob,  190, 305);
-    place(formantKnob, getWidth() - 286, 305);
-    place(vibratoKnob, getWidth() - 176, 240);
-    place(roomKnob,    getWidth() - 176, 370);
-    place(outKnob,     cx - 48, 450);
+    placeKnob(mixKnob,     genderLabel.getX() * 0 + 80,  240);
+    placeKnob(genderKnob,  80,  370);
+    placeKnob(spreadKnob,  190, 305);
+    placeKnob(formantKnob, getWidth() - 286, 305);
+    placeKnob(vibratoKnob, getWidth() - 176, 240);
+    placeKnob(roomKnob,    getWidth() - 176, 370);
+    placeKnob(outKnob,     cx - 48, 450);
 }
