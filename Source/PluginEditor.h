@@ -1,7 +1,6 @@
 #pragma once
 #include "PluginProcessor.h"
 
-// estilo de las perillas: anillo turquesa con cuerpo oscuro
 class RackLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
@@ -23,6 +22,7 @@ public:
 
 private:
     void timerCallback() override;
+    void placeKnob(juce::Slider&, juce::Label&, int x, int y);
     void drawVoiceBars(juce::Graphics&, juce::Rectangle<int>);
     void drawMeter(juce::Graphics&, juce::Rectangle<int>, float level, juce::Colour);
 
@@ -33,7 +33,6 @@ private:
                  formantKnob, vibratoKnob, roomKnob, outKnob;
     juce::Label sizeLabel, mixLabel, genderLabel, spreadLabel,
                 formantLabel, vibratoLabel, roomLabel, outLabel;
-    juce::Label sizeReadout;
 
     using Att = juce::AudioProcessorValueTreeState::SliderAttachment;
     std::unique_ptr<Att> sizeAtt, mixAtt, genderAtt, spreadAtt,
