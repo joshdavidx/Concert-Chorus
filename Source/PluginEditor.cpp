@@ -181,11 +181,11 @@ void ConcertChorusEditor::resized()
     sizeKnob.setBounds(cx - 90, 232, 180, 190);
     sizeLabel.setBounds(cx - 60, 424, 120, 18);
 
-    placeKnob(mixKnob,     genderLabel.getX() * 0 + 80,  240);
-    placeKnob(genderKnob,  80,  370);
-    placeKnob(spreadKnob,  190, 305);
-    placeKnob(formantKnob, getWidth() - 286, 305);
-    placeKnob(vibratoKnob, getWidth() - 176, 240);
-    placeKnob(roomKnob,    getWidth() - 176, 370);
-    placeKnob(outKnob,     cx - 48, 450);
+    placeKnob(mixKnob,     mixLabel,     80,  240);
+    placeKnob(genderKnob,  genderLabel,  80,  370);
+    placeKnob(spreadKnob,  spreadLabel,  190, 305);
+    placeKnob(formantKnob, formantLabel, getWidth() - 286, 305);
+    placeKnob(vibratoKnob, vibratoLabel, getWidth() - 176, 240);
+    placeKnob(roomKnob,    roomLabel,    getWidth() - 176, 370);
+    placeKnob(outKnob,     outLabel,     cx - 48, 450);
 }
